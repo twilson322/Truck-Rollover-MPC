@@ -1,254 +1,203 @@
 {
-  "summary": "Simulated trucks swerving around a stopped car at {speedKmh} km/h. A controller that limits load transfer clears a car {mpcClosest} m ahead, handles a {comboTonnes} t semitrailer too, and corrects itself when the load sits higher than it was told.",
-  "coverAlt": "A cab-over box truck with red, orange and marigold stripes on a caution-yellow background",
-  "dek": "A loaded truck at {speedKmh} km/h finds a car stopped in its lane and has to swerve into the next lane without tipping over, hitting the car or running off the road. A truck this tall lifts its inner wheels at about half a g, so the swerve has to be quick and gentle at once. I built a model predictive controller (MPC) that keeps the predicted load transfer inside a limit, first for a box truck and then for a tractor and semitrailer that brakes, carries sloshing liquid, meets side wind and does not know how high its load sits.",
-  "figures": [
-    {
-      "value": "{mpcClosest} m",
-      "label": "the closest stopped car the controller clears at {speedKmh} km/h with every wheel down and the truck on the road"
-    },
-    {
-      "value": "{comboMpc} m",
-      "label": "the closest stopped car it clears with a {comboLength} m tractor and semitrailer, against {comboDriver} m for the best preview driver"
-    },
-    {
-      "value": "{absFold}°",
-      "label": "largest fold between tractor and trailer when braking fully in a curve with ABS. Without it the truck jackknifes in {foldTime} s"
-    },
-    {
-      "value": "{heightError} cm",
-      "label": "largest error in the estimated height of the trailer's load, from {wanderSeconds} s of gentle steering"
-    }
-  ],
-  "simIntro": "Drive the swerve yourself, watch the preview driver at any preview time, or replay the controller. The truck in your browser runs the study's own model at its {stepMs} ms step. Only the controller is replayed from the study.",
-  "simNote": "The roll in the 3D view is drawn {rollScale} times larger than simulated so you can see it. The model ends when every inner wheel has lifted, so a tip-over after that is drawn, not simulated. The yellow outline is the controller's run at the same distance.",
-  "story": [
-    {
-      "heading": "Why a Loaded Truck Tips Before It Slides",
-      "text": "A car's tires usually lose grip before it can tip over. A loaded truck is the other way around. Its center of mass sits {cgHeight} m up on wheels only {track} m apart, so its inner wheels lift at {threshold} g, while its tires could hold about {friction} g. A sudden swerve is harder than a steady turn because the body's roll overshoots. Everything here is measured with the load transfer ratio (LTR), the share of the truck's weight moved from one side to the other. It is 0 driving straight and 1 when every wheel on one side is off the ground."
-    },
-    {
-      "heading": "The Controller",
-      "text": "Every {mpcPeriodMs} ms, the MPC predicts the next {horizonS} s with a linear model of the truck's yaw and roll that includes the steering actuator's lag, and solves a quadratic program for the steering. It keeps the predicted LTR under {ltrLimit}, every corner of the truck at least {edgeMargin} m inside the road, the truck's right side {clearanceTarget} m clear of the stopped car, and each axle's slip angle where the linear tire model holds. I wrote the interior-point solver myself instead of calling a toolbox."
-    },
-    {
-      "heading": "The Baseline",
-      "text": "The preview driver is the standard stand-in for a human in vehicle dynamics. It looks a fixed time ahead, predicts where the truck will be, and steers onto the arc that brings that point to the center of the next lane. A short preview steers hard and rolls the truck. A long one is gentle but late. The study tries every preview time from {previewMin} s to {previewMax} s in steps of {previewStep} s, with the car at every distance from {distanceMin} m to {distanceMax} m."
-    },
-    {
-      "heading": "The Semitrailer",
-      "text": "The tractor and trailer share a hitch that sits above both roll axes, so each pushes and tilts the other. Every wheel has its own spin, brake and slip, with braking and cornering drawing on the same grip. The MPC is the box truck's, with a linear model taken from the full one and with both units' corners kept on the road."
-    }
-  ],
-  "truck": [
-    "The truck is a loaded two-axle box truck weighing {massT} t. Its {sprungMassT} t body rolls on the suspension about an axis through the front and rear roll centers, {rollCenterFront} m and {rollCenterRear} m above the road. The axles and wheels stay level.",
-    "Each axle's sideways force comes from the Magic Formula tire model. A tire's grip grows more slowly than its load, so moving weight to the outside costs grip, and the force builds up over {relaxation} m of travel. Load transfer comes from a moment balance on each axle. The steering follows its command with a {steerLag} s lag and turns at most {steerRateDeg}°/s."
-  ],
-  "truckLabels": [
-    [
-      "cab",
-      "Cab-over cab"
-    ],
-    [
-      "box",
-      "Loaded box"
-    ],
-    [
-      "cg",
-      "Body's center of mass, {sprungCgHeight} m up"
-    ],
-    [
-      "rollAxis",
-      "Roll axis"
-    ],
-    [
-      "actuator",
-      "Steering actuator, {steerLag} s lag"
-    ],
-    [
-      "frontAxle",
-      "Front tires"
-    ],
-    [
-      "rearAxle",
-      "Rear dual tires"
-    ],
-    [
-      "springs",
-      "Springs, {rollStiffness} kN·m per degree of roll"
-    ]
-  ],
-  "results": [
-    {
-      "heading": "The Same Controller Clears a Car {comboMpc} m Ahead with a Semitrailer",
-      "text": [
-        "The combination is {comboLength} m long and weighs {comboTonnes} t. The MPC clears the car from {comboMpc} m with a peak load transfer ratio of {comboPeakLtr}, against its limit of {ltrLimitShown}.",
-        "The preview driver steers the same truck with the best of {comboPreviews} preview times and first succeeds at {comboDriver} m. The trailer is the reason. It cuts the corner behind the tractor, and the driver model aims only the tractor."
-      ],
-      "chart": "@comboTable"
-    },
-    {
-      "heading": "Without ABS the Truck Jackknifes in {foldTime} s",
-      "text": [
-        "On a dry curve with full brakes and locked wheels, the trailer pushes the tractor around until they meet at {jackknifeDeg}°. With ABS the angle between them grows from {steadyFold} to {absFold}° and the truck stops in its lane.",
-        "On a straight dry road, ABS costs a little distance, {dryAbs} m against {dryLocked} m, because I set it to hold back enough grip for steering. On a wet road it stops shorter, {wetAbs} m against {wetLocked} m."
-      ],
-      "chart": "@absTable"
-    },
-    {
-      "heading": "Estimating the Load's Height Keeps the Swerve inside Its Limit",
-      "text": [
-        "The controller assumes the trailer's load sits {heightBelieved} m up. If it sits at {heightTallest} m, the swerve peaks at a load transfer ratio of {heightNominalLtr}, over the limit of {ltrLimitShown} that the controller believes it is keeping.",
-        "The estimator watches how far the trailer rolls for a given sideways acceleration while the driver wanders gently in the lane for {wanderSeconds} s. It finds every height I tried within {heightError} cm. With the estimate the peak drops to {heightEstimateLtr}. A load that high still cannot clear the car at this distance without a corner leaving the road, so the estimate prevents the rollover and not the excursion."
-      ],
-      "chart": "@heightLtr"
-    },
-    {
-      "heading": "Sloshing Tips a Tanker That a Solid Load Would Not",
-      "text": [
-        "A half-full tank holds {sloshTonnes} t of liquid that swings side to side {sloshHz} times a second. After a steering step the liquid swings past where it would settle and takes the load transfer with it. The half-full tanker lifts its wheels in steps above {stepSloshHalf} g. With the same liquid frozen in place, no step up to {stepCap} g did.",
-        "I expected the MPC to need the slosh in its model. It helps with a nearly empty tank, with {sloshModelGain}% less load transfer at {fillLow}% full, and does nothing useful above half full. At {fillHigh}% it is {sloshModelLoss}% worse."
-      ],
-      "chart": "@sloshStep"
-    },
-    {
-      "heading": "An Empty Trailer Handles Less Than Half the Wind",
-      "text": [
-        "I hit the trailer with a sudden side wind during the swerve and did not tell the controller. With a loaded trailer it still clears the car and stays on the road up to {windLoaded} m/s. An empty trailer has the same side and a fifth of the load, and manages {windEmpty} m/s."
-      ],
-      "chart": "@windLtr"
-    },
-    {
-      "heading": "The Trailer Follows a Lane Change Gently",
-      "text": [
-        "SAE J2179 asks how much harder a trailer is thrown sideways than the tractor's steer axle in a standard lane change at 88 km/h. For this truck the ratio is {amplification}, so the trailer has it easier. The ratio grows with speed, and with slower steering it passes 1, to {amplificationSlow} for a {amplificationSlowPeriod} s cycle. Trucks with two or three trailers can reach 2."
-      ],
-      "chart": "@amplificationChart"
-    },
-    {
-      "heading": "The Controller Clears a Car {mpcClosest} m Ahead, and the Best Preview Driver Needs {driverClosest} m",
-      "text": [
-        "Each row puts the stopped car at a different distance ahead of the truck's front bumper. A filled dot means that controller cleared the car with every wheel down and the whole truck on the road for the full {durationS} s.",
-        "From {mpcClosest} m out, the MPC always succeeds. At {mpcFailNear} m it clears the car but runs {mpcFailNearRoad} m off the road. The preview driver first succeeds at {driverClosest} m, and only with a {driverBestPreview} s preview. At {speedKmh} km/h, {extraDistance} m is {extraTime} s of warning."
-      ],
-      "chart": "@distanceGrid"
-    },
-    {
-      "heading": "At {studyDistance} m, Every Preview Time Fails",
-      "text": [
-        "Previews up to {liftedUpTo} s steer hard enough to lift the inner wheels. From {noLiftFrom} s to {roadOnlyTo} s the truck keeps its wheels down but runs off the far side of the road. From {carFrom} s on, it steers too late and hits the car.",
-        "The MPC at the same distance peaks at an LTR of {mpcPeakLtr}, clears the car by {mpcClearance} m and stays at least {mpcInside} m inside both edges of the road. Its peak sideways acceleration is {mpcPeakG} g."
-      ],
-      "chart": "@previewOutcomes"
-    },
-    {
-      "heading": "Three Paths Through the Swerve",
-      "text": [
-        "The road seen from above, with the sideways scale stretched so the lanes are readable. The MPC moves over early and stops in the center of the left lane. The {fastPreview} s preview driver turns harder at the start and lifts its wheels {fastLiftTime} s in. The {slowPreview} s driver, the best preview at {driverClosest} m, turns too gently and reaches the car while still overlapping its lane."
-      ],
-      "chart": "@paths"
-    },
-    {
-      "heading": "Load Transfer During the Swerve",
-      "text": [
-        "The MPC steers hard at once, then counter-steers before the LTR reaches its limit, so the peak stays at {mpcPeakLtr}. The {fastPreview} s driver reaches 1 and its run ends. The {slowPreview} s driver stays gentle until it hits the car."
-      ],
-      "chart": "@ltrTime"
-    },
-    {
-      "heading": "The Truck Tips at {threshold} g in a Steady Turn",
-      "text": [
-        "A turn at {thresholdSpeedKmh} km/h tightens by {thresholdRateDeg}° of steering per second, slowly enough to stay steady, until every inner wheel lifts. The rear axle carries more of the body's roll and lifts first, at {firstLiftG} g. The whole truck lifts at {threshold} g, with the body rolled {rollAtLiftDeg}°.",
-        "Treating the truck as rigid gives {rigidEstimate} g, from half the track over the height of the center of mass. The body rolls {rollGradientDeg}° per g and moves that mass toward the outside of the turn, and correcting for that gives {compliantEstimate} g, within {estimateDifference}% of the simulation."
-      ],
-      "chart": "@threshold"
-    },
-    {
-      "heading": "The Controller's Model Tracks the Truck's Load Transfer",
-      "text": [
-        "The MPC predicts LTR from its own linear states. Through the swerve that prediction differs from the truck's LTR by {ltrRms} RMS and at most {ltrMax}, against a limit of {ltrLimit}.",
-        "Most of the difference is the tires' relaxation, which the linear model leaves out. In a small steering pulse it makes the model's LTR differ by {pulseErrorDefault}% of the peak. With the relaxation length shortened from {relaxation} m to {relaxationShort} m, the difference falls to {pulseErrorShort}%."
-      ],
-      "chart": "@modelLtr"
-    },
-    {
-      "heading": "Every Solve Converged Within {maxIterations} Iterations",
-      "text": [
-        "Each step's quadratic program has {qpVariables} variables and at least {qpRows} inequality constraints. The solver is Mehrotra's predictor-corrector interior-point method. The soft limits on LTR, the road, the car and slip angle each have a slack variable, so the problem stays solvable even if the truck starts outside a limit. In the {studyDistance} m swerve no slack was used."
-      ],
-      "chart": "@solver"
-    }
-  ],
-  "log": [
-    {
-      "title": "The Estimator Was Always 13 cm Low",
-      "symptom": "The first load-height estimates came out 13 to 17 cm too low at every height.",
-      "cause": "I had balanced the trailer's roll with its springs and the hitch's twist, and forgotten that the hitch also pushes the trailer sideways. That push acts above the roll axis and holds the body up, so the load looked lower than it was.",
-      "fix": "The balance now includes the hitch's share of the sideways force. The largest error over seven heights is {heightError} cm."
-    },
-    {
-      "title": "ABS Folded the Trailer on the Wet Road",
-      "symptom": "With my first ABS settings the truck held together on a dry curve and folded to 59° on a wet one.",
-      "cause": "The ABS let each wheel slip up to 16%. On a dry road the tire still has grip left for cornering there. On a wet road its grip peaks at a lower slip, so 16% was already past the peak. The wet curve was also as tight as the dry one and used more than half of the grip before braking began.",
-      "fix": "The wheels are now released at 12%, and the wet curve takes {wetCurveG} g as a driver would. The trailer folds by {wetAbsFold}°. The price is {dryAbs} m instead of 49 m on a dry straight road."
-    },
-    {
-      "title": "The First Controller Drove Off the Road",
-      "symptom": "My first MPC kept the LTR under its limit and cleared the car, then ran the truck off the left side of the road.",
-      "cause": "Its linear tire model has no grip limit, so it planned slip angles where the Magic Formula tire had already saturated. It also assumed the road wheels follow the steering command instantly, while the actuator lags {steerLag} s. The truck kept turning after the controller expected it to stop.",
-      "fix": "I added the actuator's lag to the prediction model and limited each axle's slip angle to {slipLimitDeg}°, where the linear tire force is within {slipModelError}% of the Magic Formula's. The controller now stops {mpcInsideLeft} m inside the left edge of the road with a peak LTR of {mpcPeakLtr}."
-    },
-    {
-      "title": "One Distance Could Not Rank the Two Controllers",
-      "symptom": "With the car at {studyDistance} m, every one of the {previewCount} preview times failed, so the comparison only said the driver model fails.",
-      "cause": "A single distance cannot show how much margin the MPC adds. It only tells whether the driver model can do it at that distance.",
-      "fix": "The study now repeats both controllers with the car at {distanceCount} distances. The driver's first success is at {driverClosest} m with a {driverBestPreview} s preview, so the MPC needs {extraDistance} m less warning."
-    },
-    {
-      "title": "The Model Test Failed on the Tires' Lag",
-      "symptom": "A test drove the MPC's linear model with the truck's own steering through a small pulse and required its LTR within 5% of the truck's. It was off by {pulseErrorDefault}% of the peak.",
-      "cause": "The linear model leaves out tire relaxation. The LTR includes each axle's tire force times its roll-center height, so a lag in the force shows up directly in the LTR.",
-      "fix": "With the relaxation length shortened to {relaxationShort} m the difference is {pulseErrorShort}%, so the equations are right. The test now checks the equations that way, and the full effect is reported above with the swerve."
-    }
-  ],
-  "testIntro": "{testCount} automated tests check the claims the results depend on. They all run with runAllTests in about {testSeconds} s.",
-  "tests": [
-    "The interior-point solver meets the optimality conditions on random convex problems and returns the unconstrained minimum when no limit is active.",
-    "The Magic Formula tire pushes against its slip with the right initial slope, never exceeds friction times load, gives nothing when lifted, and gains stiffness with load less than in proportion.",
-    "With the steering centered, the truck drives straight with no yaw, roll or load transfer.",
-    "At a small steering angle, the full model settles to the steady turn the linear model predicts, within 2% in yaw rate, roll and LTR.",
-    "In a steady turn the load moved to the outside wheels balances the truck's roll moment about the ground within 1%.",
-    "The discretized prediction model matches a fine numerical integration over one control period.",
-    "With the tires' relaxation shortened, the linear model follows the full model through a steering pulse within 5% of each signal's peak.",
-    "In the {studyDistance} m swerve, the MPC's commands stay inside the steering limits, every solve converges, and the truck keeps its wheels down, stays on the road and clears the car.",
-    "Out-of-range parameters are rejected with an error that names them.",
-    "On ice without friction, the turning tractor, trailer and liquid keep their total momentum, so the hitch creates no force from nothing.",
-    "The sloshing frequency of a half-full round tank matches the published value, and a nearly empty one swings like a pendulum.",
-    "Full braking locks the wheels without ABS and never lets one slip past 40% with it.",
-    "The estimator finds a load 0.6 m higher than believed within 5 cm from noisy sensors.",
-    "The controller's linear model of the semitrailer follows the full one within 5% in yaw, roll and load transfer."
-  ],
-  "notes": [
-    {
-      "heading": "Where the Numbers Come From",
-      "text": "Every number on this page is computed by tools/export_web_data.py from the saved studies in results/. All studies run from one parameter file."
-    },
-    {
-      "heading": "What the Model Leaves Out",
-      "text": "Tandem axles are treated as one axle each, the frames do not twist, and the road is flat. The braking shift between axles is quasi-static. The liquid is one pendulum tuned to the tank's first sloshing mode, so waves that break or hit the tank's top are not covered. The MPC reads the exact state in every study, and only the height estimator works from noisy sensors. The model ends when every inner wheel has lifted."
-    },
-    {
-      "heading": "About the Simulation Above",
-      "text": "The truck in your browser is the study's model ported to JavaScript, and it reproduces the study's saved driver runs. The MPC was not ported, so its runs are replayed from the study."
-    },
-    {
-      "heading": "References",
-      "text": "Pacejka (2012), Tire and Vehicle Dynamics, for the Magic Formula. Mehrotra (1992), on the predictor-corrector interior-point method. Winkler and Ervin (1999), Rollover of Heavy Commercial Vehicles, UMTRI report 99-19. SAE J2179 for the lane-change test. McIver (1989), Sloshing Frequencies for Cylindrical and Spherical Containers, Journal of Fluid Mechanics 201."
-    }
-  ],
-  "run": "% In MATLAB, from the repository folder\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunStudy('threshold')   % about 1 minute\nrunStudy('model')       % under a minute\nrunStudy('swerve')      % about 12 minutes\nrunStudy('braking')             % about 5 minutes\nrunStudy('combinationSwerve')   % about 30 minutes\nrunStudy('loadHeight')          % about 10 minutes\nrunStudy('tanker')              % about 15 minutes\nrunStudy('crosswind')           % about 8 minutes\nrunStudy('amplification')       % about 5 minutes\n% then, from a terminal in the repository folder\npython3 tools/export_web_data.py <site page folder> <site projects.json>",
-  "trailer": {
-    "intro": "A tractor and semitrailer brakes fully in a curve at {speedKmh} km/h. Without ABS the wheels lock, and a locked tire cannot steer or hold the trailer back. Switch ABS on, or try the wet road.",
-    "note": "Recorded from the study and shown at half speed. The dry curve takes {curveG} g and the wet one {wetCurveG} g. Tires turn red when one of them slips by more than half."
+ "summary": "A simulated truck that swerves around a stopped car {mpcClosest} m ahead at {speedKmh} km/h without tipping over.",
+ "coverAlt": "A cab-over box truck with red, orange and marigold stripes on a caution-yellow background",
+ "dek": "A loaded truck drives {speedKmh} km/h and finds a car stopped in its lane. If it swerves too slowly, it hits the car. If it swerves too hard, it tips over. I built a controller that looks ahead, plans the steering and keeps the truck on its wheels. Then I tried it on a truck with a trailer.",
+ "figures": [
+  {
+   "value": "{mpcClosest} m",
+   "label": "the closest stopped car the controller can avoid without tipping or leaving the road"
+  },
+  {
+   "value": "{driverClosest} m",
+   "label": "what a simulated human driver needs, even with the best timing"
+  },
+  {
+   "value": "{comboMpc} m",
+   "label": "the closest car it can avoid with a {comboLength} m truck and trailer. The human driver needs {comboDriver} m"
+  },
+  {
+   "value": "{heightError} cm",
+   "label": "largest error when the truck works out how high its load sits, just from how much it leans"
   }
+ ],
+ "simIntro": "Drive the swerve yourself and try not to tip over. You can also watch the simulated human driver or the controller do it. Everything runs in your browser.",
+ "simNote": "The truck's lean is drawn {rollScale} times larger so that you can see it. The yellow outline shows the controller doing the same swerve. The simulation stops once all wheels on one side are off the ground.",
+ "story": [
+  {
+   "heading": "Why Trucks Tip Over",
+   "text": "A car slides before it tips. A loaded truck is tall and heavy at the top, so it tips before it slides. This one lifts its wheels at {threshold} g of sideways push. That is a firm turn, not a wild one."
+  },
+  {
+   "heading": "Measuring the Danger",
+   "text": "When a truck turns, weight moves to the outer wheels. I measure how much. At 0 the weight is even. At 1 all the weight is on one side and the other wheels are in the air. The controller keeps it below {ltrLimit}."
+  },
+  {
+   "heading": "Planning Ahead",
+   "text": "Every {mpcPeriodMs} ms the controller looks {horizonS} s into the future. It searches for the steering that avoids the car, stays on the road and does not tip the truck. Then it does the first step and plans again. This is called model predictive control."
+  },
+  {
+   "heading": "The Driver to Beat",
+   "text": "I compare it with a standard simulated human. It looks at a point ahead on the road and steers toward it. I tried every way of looking ahead, from {previewMin} to {previewMax} s, and used the best one."
+  },
+  {
+   "heading": "Adding a Trailer",
+   "text": "A trailer pushes and tilts the truck that pulls it. If the brakes lock, the trailer can swing around and fold the truck up like a pocketknife. This is called jackknifing."
+  }
+ ],
+ "truck": [
+  "A loaded truck weighing {massT} t. The body leans on its springs, and the wheels stay flat on the road.",
+  "Tires grip harder with more weight on them, but not twice as hard with twice the weight. So a leaning truck loses some of its grip."
+ ],
+ "truckLabels": [
+  [
+   "cab",
+   "Cab"
+  ],
+  [
+   "box",
+   "Loaded box"
+  ],
+  [
+   "cg",
+   "Balance point of the body, {sprungCgHeight} m up"
+  ],
+  [
+   "rollAxis",
+   "Line it leans around"
+  ],
+  [
+   "actuator",
+   "Motor that steers"
+  ],
+  [
+   "frontAxle",
+   "Front tires"
+  ],
+  [
+   "rearAxle",
+   "Rear dual tires"
+  ],
+  [
+   "springs",
+   "Springs"
+  ]
+ ],
+ "results": [
+  {
+   "heading": "The Controller Needs Less Room",
+   "text": [
+    "Each row puts the stopped car at a different distance. A filled dot means the truck got past safely. The controller makes it from {mpcClosest} m. The human driver needs {driverClosest} m, which is {extraTime} s more warning."
+   ],
+   "chart": "@distanceGrid"
+  },
+  {
+   "heading": "Three Ways through the Swerve",
+   "text": [
+    "This is the road from above. The controller starts early and turns smoothly. One human driver turns too hard and lifts the wheels. The other turns too gently and reaches the car."
+   ],
+   "chart": "@paths"
+  },
+  {
+   "heading": "How Close Each One Comes to Tipping",
+   "text": [
+    "At 1, all wheels on one side are in the air. The controller only goes up to {mpcPeakLtr}, well below its limit of {ltrLimit}. The fast driver goes all the way to 1."
+   ],
+   "chart": "@ltrTime"
+  },
+  {
+   "heading": "It Works with a Trailer Too",
+   "text": [
+    "The truck and trailer are {comboLength} m long and weigh {comboTonnes} t. The controller avoids the car from {comboMpc} m. The human driver needs {comboDriver} m, because the trailer cuts the corner and the driver only aims the front."
+   ],
+   "chart": "@comboTable"
+  },
+  {
+   "heading": "Without ABS the Truck Folds Up",
+   "text": [
+    "With locked wheels in a curve, the trailer pushes the truck around in {foldTime} s. ABS lets the wheels keep turning, and the truck stops in its lane."
+   ],
+   "chart": "@absTable"
+  },
+  {
+   "heading": "Working Out How High the Load Is",
+   "text": [
+    "A high load tips more easily, but nobody tells the truck how high it is. So it watches how far the trailer leans during {wanderSeconds} s of normal driving. It gets the height right to within {heightError} cm and then swerves more gently."
+   ],
+   "chart": "@heightLtr"
+  },
+  {
+   "heading": "Liquid Makes It Worse",
+   "text": [
+    "A half-full tank sloshes from side to side. The moving liquid can tip a truck in a turn that would be safe with a solid load."
+   ],
+   "chart": "@sloshStep"
+  },
+  {
+   "heading": "Empty Trailers and Wind",
+   "text": [
+    "A loaded trailer can take a sudden side wind of {windLoaded} m/s during the swerve. An empty one has the same size but far less weight, and manages {windEmpty} m/s."
+   ],
+   "chart": "@windLtr"
+  }
+ ],
+ "log": [
+  {
+   "title": "The Load Always Looked Too Low",
+   "symptom": "The truck guessed the height of its load 13 to 17 cm too low.",
+   "cause": "I had forgotten that the hitch also pushes the trailer sideways and holds it up a little.",
+   "fix": "I added that push. The largest error is now {heightError} cm."
+  },
+  {
+   "title": "ABS Failed on a Wet Road",
+   "symptom": "With my first settings the truck was fine on a dry road and folded up on a wet one.",
+   "cause": "I let the wheels slip too much. On a wet road, tires lose their grip much sooner.",
+   "fix": "The brakes now let go earlier. The truck no longer folds up on either road. On a dry one it stops in {dryAbs} m instead of 49 m."
+  },
+  {
+   "title": "It Avoided the Car and Left the Road",
+   "symptom": "The first controller got past the car and then drove off the other side.",
+   "cause": "It believed that tires always grip and that the steering reacts at once.",
+   "fix": "I taught it the limits of the tires and the delay of the steering. It now stays {mpcInsideLeft} m inside the road."
+  },
+  {
+   "title": "One Test Was Not Enough",
+   "symptom": "At {studyDistance} m, every simulated human failed. That did not say how much better the controller is.",
+   "cause": "One distance only gives a yes or a no.",
+   "fix": "I now test {distanceCount} distances. The controller needs {extraDistance} m less."
+  }
+ ],
+ "testIntro": "{testCount} automated checks run in about {testSeconds} s. These are the main ones.",
+ "tests": [
+  "The planner finds the best steering on problems with a known answer.",
+  "Tires never grip harder than they can.",
+  "With straight steering, the truck drives straight.",
+  "In a steady turn, the weight on the wheels adds up.",
+  "The controller's step-by-step prediction matches an exact calculation.",
+  "The controller's simple model follows the full truck.",
+  "Sloshing liquid swings at the published rhythm.",
+  "Without ABS the wheels lock. With it they never do."
+ ],
+ "notes": [
+  {
+   "heading": "Where the Numbers Come From",
+   "text": "A script reads every number on this page from saved simulation results."
+  },
+  {
+   "heading": "What Is Left Out",
+   "text": "The road is flat and the frame does not twist. The controller knows exactly where the truck is. Liquid that splashes against the roof of the tank is not included."
+  },
+  {
+   "heading": "The Truck Above",
+   "text": "It is the same simulation, rewritten for your browser and checked against the original. The controller's runs are recordings."
+  },
+  {
+   "heading": "References",
+   "text": "Pacejka (2012), Tire and Vehicle Dynamics. Mehrotra (1992), on the method that solves the planning problem. Winkler and Ervin (1999), Rollover of Heavy Commercial Vehicles. SAE J2179. McIver (1989), Sloshing Frequencies."
+  }
+ ],
+ "run": "% In MATLAB, from the repository folder\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunStudy('threshold')   % about 1 minute\nrunStudy('model')       % under a minute\nrunStudy('swerve')      % about 12 minutes\nrunStudy('braking')             % about 5 minutes\nrunStudy('combinationSwerve')   % about 30 minutes\nrunStudy('loadHeight')          % about 10 minutes\nrunStudy('tanker')              % about 15 minutes\nrunStudy('crosswind')           % about 8 minutes\nrunStudy('amplification')       % about 5 minutes\n% then, from a terminal in the repository folder\npython3 tools/export_web_data.py <site page folder> <site projects.json>",
+ "trailer": {
+  "intro": "The truck brakes as hard as it can in a curve at {speedKmh} km/h. Without ABS the wheels lock, and a locked wheel cannot steer. Watch the trailer push the truck around. Then switch ABS on.",
+  "note": "It plays at half speed. Tires turn red when they slide."
+ }
 }

@@ -1,19 +1,20 @@
 function testCombinationLinearModel()
-%TESTCOMBINATIONLINEARMODEL For a small steering pulse, the MPC's linear model of the tractor and trailer
-%   follows the full one within 5% of each signal's peak.
-p = truck.defaultParameters();
-speed = p.scenario.speed_mps;
+%TESTCOMBINATIONLINEARMODEL For a small steering pulse, the MPC's linear model of the tractor and
+%   trailer follows the full one within 5% of each signal's peak.
+parameters = truck.defaultParameters();
+speed = parameters.scenario.speed_mps;
 steer = @(time) 0.003 * sin(pi * time) .* (time < 1);
-controller = struct('rate_Hz', 500, 'memory', [], 'step', @(time, ~, ~, memory) deal(struct('steer', steer(time), 'brake', 0), memory, []));
-run = truck.combination.simulate(p, controller, 3, speed);
-model = truck.combination.linearModel(speed, p);
+controller = struct('rate_Hz', 500, 'memory', [], 'step', ...
+    @(time, ~, ~, memory) deal(struct('steer', steer(time), 'brake', 0), memory, []));
+run = truck.combination.simulate(parameters, controller, 3, speed);
+model = truck.combination.linearModel(speed, parameters);
 [Ad, Bd] = truck.model.discretize(model.A, model.B, 0.002);
 x = zeros(size(Ad, 1), 1);
 states = zeros(numel(run.time), numel(x));
-for k = 1:numel(run.time)
-    states(k, :) = x';
-    for n = 1:5
-        x = Ad * x + Bd * steer(run.time(k) + (n - 1) * 0.002);
+for timeIndex = 1:numel(run.time)
+    states(timeIndex, :) = x';
+    for substep = 1:5
+        x = Ad * x + Bd * steer(run.time(timeIndex) + (substep - 1) * 0.002);
     end
 end
 for name = {'tractorYawRate', 'trailerYawRate', 'trailerRoll'}

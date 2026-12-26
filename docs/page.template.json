@@ -1,203 +1,203 @@
 {
- "summary": "A simulated truck that swerves around a stopped car {mpcClosest} m ahead at {speedKmh} km/h without tipping over.",
- "coverAlt": "A cab-over box truck with red, orange and marigold stripes on a caution-yellow background",
- "dek": "A loaded truck drives {speedKmh} km/h and finds a car stopped in its lane. If it swerves too slowly, it hits the car. If it swerves too hard, it tips over. I built a controller that looks ahead, plans the steering and keeps the truck on its wheels. Then I tried it on a truck with a trailer.",
- "figures": [
-  {
-   "value": "{mpcClosest} m",
-   "label": "the closest stopped car the controller can avoid without tipping or leaving the road"
-  },
-  {
-   "value": "{driverClosest} m",
-   "label": "what a simulated human driver needs, even with the best timing"
-  },
-  {
-   "value": "{comboMpc} m",
-   "label": "the closest car it can avoid with a {comboLength} m truck and trailer. The human driver needs {comboDriver} m"
-  },
-  {
-   "value": "{heightError} cm",
-   "label": "largest error when the truck works out how high its load sits, just from how much it leans"
+  "summary": "A simulated truck that swerves around a stopped car {mpcClosest} m ahead at {speedKmh} km/h without tipping over.",
+  "coverAlt": "A cab-over box truck with red, orange and marigold stripes on a caution-yellow background",
+  "dek": "A loaded truck drives {speedKmh} km/h and finds a car stopped in its lane. If it swerves too slowly, it hits the car. If it swerves too hard, it tips over. I built a controller that looks ahead, plans the steering and keeps the truck on its wheels. Then I tried it on a truck with a trailer.",
+  "figures": [
+    {
+      "value": "{mpcClosest} m",
+      "label": "the closest stopped car the controller can avoid without tipping or leaving the road"
+    },
+    {
+      "value": "{driverClosest} m",
+      "label": "what a simulated human driver needs, even with the best timing"
+    },
+    {
+      "value": "{comboMpc} m",
+      "label": "the closest car it can avoid with a {comboLength} m truck and trailer. The human driver needs {comboDriver} m"
+    },
+    {
+      "value": "{heightError} cm",
+      "label": "largest error when the truck works out how high its load sits, just from how much it leans"
+    }
+  ],
+  "simIntro": "Drive the swerve yourself and try not to tip over. You can also watch the simulated human driver or the controller do it. Everything runs in your browser.",
+  "simNote": "The truck's lean is drawn {rollScale} times larger so that you can see it. The yellow outline shows the controller doing the same swerve. The simulation stops once all wheels on one side are off the ground.",
+  "story": [
+    {
+      "heading": "Why Trucks Tip Over",
+      "text": "A car slides before it tips. A loaded truck is tall and heavy at the top, so it tips before it slides. This one lifts its wheels at {threshold} g of sideways push. A driver can reach that in an ordinary fast turn."
+    },
+    {
+      "heading": "Measuring the Danger",
+      "text": "When a truck turns, weight moves to the outer wheels. I measure how much. At 0 the weight is even. At 1 all the weight is on one side and the other wheels are in the air. The controller keeps it below {ltrLimit}."
+    },
+    {
+      "heading": "Planning Ahead",
+      "text": "Every {mpcPeriodMs} ms the controller looks {horizonS} s into the future. It searches for the steering that avoids the car, stays on the road and does not tip the truck. Then it does the first step and plans again. This is called model predictive control."
+    },
+    {
+      "heading": "The Driver to Beat",
+      "text": "I compare it with a standard simulated human. It looks at a point ahead on the road and steers toward it. I tried every way of looking ahead, from {previewMin} to {previewMax} s, and used the best one."
+    },
+    {
+      "heading": "Adding a Trailer",
+      "text": "A trailer pushes and tilts the truck that pulls it. If the brakes lock, the trailer can swing around and fold the truck up like a pocketknife. This is called jackknifing."
+    }
+  ],
+  "truck": [
+    "A loaded truck weighing {massT} t. The body leans on its springs, and the wheels stay flat on the road.",
+    "Tires grip harder with more weight on them, but not twice as hard with twice the weight. So a leaning truck loses some of its grip."
+  ],
+  "truckLabels": [
+    [
+      "cab",
+      "Cab"
+    ],
+    [
+      "box",
+      "Loaded box"
+    ],
+    [
+      "cg",
+      "Balance point of the body, {sprungCgHeight} m up"
+    ],
+    [
+      "rollAxis",
+      "Line it leans around"
+    ],
+    [
+      "actuator",
+      "Motor that steers"
+    ],
+    [
+      "frontAxle",
+      "Front tires"
+    ],
+    [
+      "rearAxle",
+      "Rear dual tires"
+    ],
+    [
+      "springs",
+      "Springs"
+    ]
+  ],
+  "results": [
+    {
+      "heading": "The Controller Needs Less Room",
+      "text": [
+        "Each row puts the stopped car at a different distance. A filled dot means the truck got past safely. The controller makes it from {mpcClosest} m. The human driver needs {driverClosest} m, which is {extraTime} s more warning."
+      ],
+      "chart": "@distanceGrid"
+    },
+    {
+      "heading": "Three Ways through the Swerve",
+      "text": [
+        "This is the road from above. The controller starts early and turns smoothly. One human driver turns too hard and lifts the wheels. The other turns too gently and reaches the car."
+      ],
+      "chart": "@paths"
+    },
+    {
+      "heading": "How Close Each One Comes to Tipping",
+      "text": [
+        "At 1, all wheels on one side are in the air. The controller only goes up to {mpcPeakLtr}, well below its limit of {ltrLimit}. The fast driver goes all the way to 1."
+      ],
+      "chart": "@ltrTime"
+    },
+    {
+      "heading": "It Works with a Trailer Too",
+      "text": [
+        "The truck and trailer are {comboLength} m long and weigh {comboTonnes} t. The controller avoids the car from {comboMpc} m. The human driver needs {comboDriver} m, because the trailer cuts the corner and the driver only aims the front."
+      ],
+      "chart": "@comboTable"
+    },
+    {
+      "heading": "Without ABS the Truck Folds Up",
+      "text": [
+        "With locked wheels in a curve, the trailer pushes the truck around in {foldTime} s. ABS lets the wheels keep turning, and the truck stops in its lane."
+      ],
+      "chart": "@absTable"
+    },
+    {
+      "heading": "Working Out How High the Load Is",
+      "text": [
+        "A high load tips more easily, but nobody tells the truck how high it is. So it watches how far the trailer leans during {wanderSeconds} s of normal driving. It gets the height right to within {heightError} cm and then swerves more gently."
+      ],
+      "chart": "@heightLtr"
+    },
+    {
+      "heading": "Liquid Makes It Worse",
+      "text": [
+        "A half-full tank sloshes from side to side. The moving liquid can tip a truck in a turn that would be safe with a solid load."
+      ],
+      "chart": "@sloshStep"
+    },
+    {
+      "heading": "Empty Trailers and Wind",
+      "text": [
+        "A loaded trailer can take a sudden side wind of {windLoaded} m/s during the swerve. An empty one has the same size but far less weight, and manages {windEmpty} m/s."
+      ],
+      "chart": "@windLtr"
+    }
+  ],
+  "log": [
+    {
+      "title": "The Load Always Looked Too Low",
+      "symptom": "The truck guessed the height of its load 13 to 17 cm too low.",
+      "cause": "I had forgotten that the hitch also pushes the trailer sideways and holds it up a little.",
+      "fix": "I added that push. The largest error is now {heightError} cm."
+    },
+    {
+      "title": "ABS Failed on a Wet Road",
+      "symptom": "With my first settings the truck was fine on a dry road and folded up on a wet one.",
+      "cause": "I let the wheels slip too much. On a wet road, tires lose their grip much sooner.",
+      "fix": "The brakes now let go earlier. The truck no longer folds up on either road. On a dry one it stops in {dryAbs} m instead of 49 m."
+    },
+    {
+      "title": "It Avoided the Car and Left the Road",
+      "symptom": "The first controller got past the car and then drove off the other side.",
+      "cause": "It believed that tires always grip and that the steering reacts at once.",
+      "fix": "I taught it the limits of the tires and the delay of the steering. It now stays {mpcInsideLeft} m inside the road."
+    },
+    {
+      "title": "One Test Was Not Enough",
+      "symptom": "At {studyDistance} m, every simulated human failed. That did not say how much better the controller is.",
+      "cause": "One distance only gives a yes or a no.",
+      "fix": "I now test {distanceCount} distances. The controller needs {extraDistance} m less."
+    }
+  ],
+  "testIntro": "{testCount} automated checks run in about {testSeconds} s. These are the main ones.",
+  "tests": [
+    "The planner finds the best steering on problems with a known answer.",
+    "Tires never grip harder than they can.",
+    "With straight steering, the truck drives straight.",
+    "In a steady turn, the weight on the wheels adds up.",
+    "The controller's step-by-step prediction matches an exact calculation.",
+    "The controller's simple model follows the full truck.",
+    "Sloshing liquid swings at the published rhythm.",
+    "Without ABS the wheels lock. With it they never do."
+  ],
+  "notes": [
+    {
+      "heading": "Where the Numbers Come From",
+      "text": "A script reads every number on this page from saved simulation results."
+    },
+    {
+      "heading": "What Is Left Out",
+      "text": "The road is flat and the frame does not twist. The controller knows exactly where the truck is. Liquid that splashes against the roof of the tank is not included."
+    },
+    {
+      "heading": "The Truck Above",
+      "text": "It is the same simulation, rewritten for your browser and checked against the original. The controller's runs are recordings."
+    },
+    {
+      "heading": "References",
+      "text": "Pacejka (2012), Tire and Vehicle Dynamics. Mehrotra (1992), on the method that solves the planning problem. Winkler and Ervin (1999), Rollover of Heavy Commercial Vehicles. SAE J2179. McIver (1989), Sloshing Frequencies."
+    }
+  ],
+  "run": "% In MATLAB, from the repository folder\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunStudy('threshold')   % about 1 minute\nrunStudy('model')       % under a minute\nrunStudy('swerve')      % about 12 minutes\nrunStudy('braking')             % about 5 minutes\nrunStudy('combinationSwerve')   % about 30 minutes\nrunStudy('loadHeight')          % about 10 minutes\nrunStudy('tanker')              % about 15 minutes\nrunStudy('crosswind')           % about 8 minutes\nrunStudy('amplification')       % about 5 minutes\n% then, from a terminal in the repository folder\npython3 tools/export_web_data.py <site page folder> <site projects.json>",
+  "trailer": {
+    "intro": "The truck brakes as hard as it can in a curve at {speedKmh} km/h. Without ABS the wheels lock, and a locked wheel cannot steer. Watch the trailer push the truck around. Then switch ABS on.",
+    "note": "It plays at half speed. Tires turn red when they slide."
   }
- ],
- "simIntro": "Drive the swerve yourself and try not to tip over. You can also watch the simulated human driver or the controller do it. Everything runs in your browser.",
- "simNote": "The truck's lean is drawn {rollScale} times larger so that you can see it. The yellow outline shows the controller doing the same swerve. The simulation stops once all wheels on one side are off the ground.",
- "story": [
-  {
-   "heading": "Why Trucks Tip Over",
-   "text": "A car slides before it tips. A loaded truck is tall and heavy at the top, so it tips before it slides. This one lifts its wheels at {threshold} g of sideways push. A driver can reach that in an ordinary fast turn."
-  },
-  {
-   "heading": "Measuring the Danger",
-   "text": "When a truck turns, weight moves to the outer wheels. I measure how much. At 0 the weight is even. At 1 all the weight is on one side and the other wheels are in the air. The controller keeps it below {ltrLimit}."
-  },
-  {
-   "heading": "Planning Ahead",
-   "text": "Every {mpcPeriodMs} ms the controller looks {horizonS} s into the future. It searches for the steering that avoids the car, stays on the road and does not tip the truck. Then it does the first step and plans again. This is called model predictive control."
-  },
-  {
-   "heading": "The Driver to Beat",
-   "text": "I compare it with a standard simulated human. It looks at a point ahead on the road and steers toward it. I tried every way of looking ahead, from {previewMin} to {previewMax} s, and used the best one."
-  },
-  {
-   "heading": "Adding a Trailer",
-   "text": "A trailer pushes and tilts the truck that pulls it. If the brakes lock, the trailer can swing around and fold the truck up like a pocketknife. This is called jackknifing."
-  }
- ],
- "truck": [
-  "A loaded truck weighing {massT} t. The body leans on its springs, and the wheels stay flat on the road.",
-  "Tires grip harder with more weight on them, but not twice as hard with twice the weight. So a leaning truck loses some of its grip."
- ],
- "truckLabels": [
-  [
-   "cab",
-   "Cab"
-  ],
-  [
-   "box",
-   "Loaded box"
-  ],
-  [
-   "cg",
-   "Balance point of the body, {sprungCgHeight} m up"
-  ],
-  [
-   "rollAxis",
-   "Line it leans around"
-  ],
-  [
-   "actuator",
-   "Motor that steers"
-  ],
-  [
-   "frontAxle",
-   "Front tires"
-  ],
-  [
-   "rearAxle",
-   "Rear dual tires"
-  ],
-  [
-   "springs",
-   "Springs"
-  ]
- ],
- "results": [
-  {
-   "heading": "The Controller Needs Less Room",
-   "text": [
-    "Each row puts the stopped car at a different distance. A filled dot means the truck got past safely. The controller makes it from {mpcClosest} m. The human driver needs {driverClosest} m, which is {extraTime} s more warning."
-   ],
-   "chart": "@distanceGrid"
-  },
-  {
-   "heading": "Three Ways through the Swerve",
-   "text": [
-    "This is the road from above. The controller starts early and turns smoothly. One human driver turns too hard and lifts the wheels. The other turns too gently and reaches the car."
-   ],
-   "chart": "@paths"
-  },
-  {
-   "heading": "How Close Each One Comes to Tipping",
-   "text": [
-    "At 1, all wheels on one side are in the air. The controller only goes up to {mpcPeakLtr}, well below its limit of {ltrLimit}. The fast driver goes all the way to 1."
-   ],
-   "chart": "@ltrTime"
-  },
-  {
-   "heading": "It Works with a Trailer Too",
-   "text": [
-    "The truck and trailer are {comboLength} m long and weigh {comboTonnes} t. The controller avoids the car from {comboMpc} m. The human driver needs {comboDriver} m, because the trailer cuts the corner and the driver only aims the front."
-   ],
-   "chart": "@comboTable"
-  },
-  {
-   "heading": "Without ABS the Truck Folds Up",
-   "text": [
-    "With locked wheels in a curve, the trailer pushes the truck around in {foldTime} s. ABS lets the wheels keep turning, and the truck stops in its lane."
-   ],
-   "chart": "@absTable"
-  },
-  {
-   "heading": "Working Out How High the Load Is",
-   "text": [
-    "A high load tips more easily, but nobody tells the truck how high it is. So it watches how far the trailer leans during {wanderSeconds} s of normal driving. It gets the height right to within {heightError} cm and then swerves more gently."
-   ],
-   "chart": "@heightLtr"
-  },
-  {
-   "heading": "Liquid Makes It Worse",
-   "text": [
-    "A half-full tank sloshes from side to side. The moving liquid can tip a truck in a turn that would be safe with a solid load."
-   ],
-   "chart": "@sloshStep"
-  },
-  {
-   "heading": "Empty Trailers and Wind",
-   "text": [
-    "A loaded trailer can take a sudden side wind of {windLoaded} m/s during the swerve. An empty one has the same size but far less weight, and manages {windEmpty} m/s."
-   ],
-   "chart": "@windLtr"
-  }
- ],
- "log": [
-  {
-   "title": "The Load Always Looked Too Low",
-   "symptom": "The truck guessed the height of its load 13 to 17 cm too low.",
-   "cause": "I had forgotten that the hitch also pushes the trailer sideways and holds it up a little.",
-   "fix": "I added that push. The largest error is now {heightError} cm."
-  },
-  {
-   "title": "ABS Failed on a Wet Road",
-   "symptom": "With my first settings the truck was fine on a dry road and folded up on a wet one.",
-   "cause": "I let the wheels slip too much. On a wet road, tires lose their grip much sooner.",
-   "fix": "The brakes now let go earlier. The truck no longer folds up on either road. On a dry one it stops in {dryAbs} m instead of 49 m."
-  },
-  {
-   "title": "It Avoided the Car and Left the Road",
-   "symptom": "The first controller got past the car and then drove off the other side.",
-   "cause": "It believed that tires always grip and that the steering reacts at once.",
-   "fix": "I taught it the limits of the tires and the delay of the steering. It now stays {mpcInsideLeft} m inside the road."
-  },
-  {
-   "title": "One Test Was Not Enough",
-   "symptom": "At {studyDistance} m, every simulated human failed. That did not say how much better the controller is.",
-   "cause": "One distance only gives a yes or a no.",
-   "fix": "I now test {distanceCount} distances. The controller needs {extraDistance} m less."
-  }
- ],
- "testIntro": "{testCount} automated checks run in about {testSeconds} s. These are the main ones.",
- "tests": [
-  "The planner finds the best steering on problems with a known answer.",
-  "Tires never grip harder than they can.",
-  "With straight steering, the truck drives straight.",
-  "In a steady turn, the weight on the wheels adds up.",
-  "The controller's step-by-step prediction matches an exact calculation.",
-  "The controller's simple model follows the full truck.",
-  "Sloshing liquid swings at the published rhythm.",
-  "Without ABS the wheels lock. With it they never do."
- ],
- "notes": [
-  {
-   "heading": "Where the Numbers Come From",
-   "text": "A script reads every number on this page from saved simulation results."
-  },
-  {
-   "heading": "What Is Left Out",
-   "text": "The road is flat and the frame does not twist. The controller knows exactly where the truck is. Liquid that splashes against the roof of the tank is not included."
-  },
-  {
-   "heading": "The Truck Above",
-   "text": "It is the same simulation, rewritten for your browser and checked against the original. The controller's runs are recordings."
-  },
-  {
-   "heading": "References",
-   "text": "Pacejka (2012), Tire and Vehicle Dynamics. Mehrotra (1992), on the method that solves the planning problem. Winkler and Ervin (1999), Rollover of Heavy Commercial Vehicles. SAE J2179. McIver (1989), Sloshing Frequencies."
-  }
- ],
- "run": "% In MATLAB, from the repository folder\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunStudy('threshold')   % about 1 minute\nrunStudy('model')       % under a minute\nrunStudy('swerve')      % about 12 minutes\nrunStudy('braking')             % about 5 minutes\nrunStudy('combinationSwerve')   % about 30 minutes\nrunStudy('loadHeight')          % about 10 minutes\nrunStudy('tanker')              % about 15 minutes\nrunStudy('crosswind')           % about 8 minutes\nrunStudy('amplification')       % about 5 minutes\n% then, from a terminal in the repository folder\npython3 tools/export_web_data.py <site page folder> <site projects.json>",
- "trailer": {
-  "intro": "The truck brakes as hard as it can in a curve at {speedKmh} km/h. Without ABS the wheels lock, and a locked wheel cannot steer. Watch the trailer push the truck around. Then switch ABS on.",
-  "note": "It plays at half speed. Tires turn red when they slide."
- }
 }

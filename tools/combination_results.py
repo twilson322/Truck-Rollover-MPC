@@ -144,7 +144,7 @@ def height_ltr_chart(results, numbers):
                 "name": f"Believes the load is at {numbers['heightBelieved']} m",
                 "y": rounded(results.ltr[:, 0], 3),
             },
-            {"name": "Works out the height first", "y": rounded(results.ltr[:, 1], 3)},
+            {"name": "Estimates the height first", "y": rounded(results.ltr[:, 1], 3)},
         ],
         "references": [
             {"y": float(results.limit), "label": f"Controller's limit, {results.limit:g}"}

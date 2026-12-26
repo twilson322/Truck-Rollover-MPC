@@ -1,11 +1,11 @@
 {
-  "summary": "A simulated truck that swerves around a stopped car {mpcClosest} m ahead at {speedKmh} km/h without tipping over.",
+  "summary": "A simulated truck that swerves around a stopped car {mpcClosest} m ahead at {speedKmh} km/h without rolling over.",
   "coverAlt": "A cab-over box truck with red, orange and marigold stripes on a caution-yellow background",
-  "dek": "A loaded truck drives {speedKmh} km/h and finds a car stopped in its lane. If it swerves too slowly, it hits the car. If it swerves too hard, it tips over. I built a controller that looks ahead, plans the steering and keeps the truck on its wheels. Then I tried it on a truck with a trailer.",
+  "dek": "A loaded truck drives {speedKmh} km/h and finds a car stopped in its lane. If it swerves too gently, it hits the car. If it swerves too hard, it rolls over. I built a controller that plans the steering a few seconds ahead and keeps the truck on its wheels. Then I tested it on a truck with a trailer.",
   "figures": [
     {
       "value": "{mpcClosest} m",
-      "label": "the closest stopped car the controller can avoid without tipping or leaving the road"
+      "label": "the closest stopped car the controller can avoid without rolling over or leaving the road"
     },
     {
       "value": "{driverClosest} m",
@@ -17,15 +17,15 @@
     },
     {
       "value": "{heightError} cm",
-      "label": "largest error when the truck works out how high its load sits, just from how much it leans"
+      "label": "largest error when the controller estimates how high the load is, using only how much the truck leans"
     }
   ],
-  "simIntro": "Drive the swerve yourself and try not to tip over. You can also watch the simulated human driver or the controller do it. Everything runs in your browser.",
+  "simIntro": "Drive the swerve yourself and try not to roll over. You can also watch the simulated human driver or the controller do it. Everything runs in your browser.",
   "simNote": "The truck's lean is drawn {rollScale} times larger so that you can see it. The yellow outline shows the controller doing the same swerve. The simulation stops once all wheels on one side are off the ground.",
   "story": [
     {
-      "heading": "Why Trucks Tip Over",
-      "text": "A car slides before it tips. A loaded truck is tall and heavy at the top, so it tips before it slides. This one lifts its wheels at {threshold} g of sideways push. A driver can reach that in an ordinary fast turn."
+      "heading": "Why Trucks Roll Over",
+      "text": "A car slides before it rolls. A loaded truck is tall and heavy at the top, so it rolls before it slides. This one lifts its wheels at {threshold} g of sideways acceleration. A driver can reach that in an ordinary fast turn."
     },
     {
       "heading": "Measuring the Danger",
@@ -36,12 +36,12 @@
       "text": "Every {mpcPeriodMs} ms the controller looks {horizonS} s into the future. It searches for the steering that avoids the car, stays on the road and does not tip the truck. Then it does the first step and plans again. This is called model predictive control."
     },
     {
-      "heading": "The Driver to Beat",
-      "text": "I compare it with a standard simulated human. It looks at a point ahead on the road and steers toward it. I tried every way of looking ahead, from {previewMin} to {previewMax} s, and used the best one."
+      "heading": "The Driver Used for Comparison",
+      "text": "I compare the controller with a standard model of a human driver. It looks at a point ahead on the road and steers toward it. I tested every look-ahead time from {previewMin} to {previewMax} s and used the best one."
     },
     {
       "heading": "Adding a Trailer",
-      "text": "A trailer pushes and tilts the truck that pulls it. If the brakes lock, the trailer can swing around and fold the truck up like a pocketknife. This is called jackknifing."
+      "text": "A trailer pushes and tilts the truck that pulls it. If the brakes lock, the trailer can swing around and fold against the truck. This is called jackknifing."
     }
   ],
   "truck": [
@@ -98,7 +98,7 @@
       "chart": "@paths"
     },
     {
-      "heading": "How Close Each One Comes to Tipping",
+      "heading": "How Close Each One Comes to Rolling Over",
       "text": [
         "At 1, all wheels on one side are in the air. The controller only goes up to {mpcPeakLtr}, well below its limit of {ltrLimit}. The fast driver goes all the way to 1."
       ],
@@ -112,16 +112,16 @@
       "chart": "@comboTable"
     },
     {
-      "heading": "Without ABS the Truck Folds Up",
+      "heading": "Without ABS the Truck Jackknifes",
       "text": [
         "With locked wheels in a curve, the trailer pushes the truck around in {foldTime} s. ABS lets the wheels keep turning, and the truck stops in its lane."
       ],
       "chart": "@absTable"
     },
     {
-      "heading": "Working Out How High the Load Is",
+      "heading": "Estimating How High the Load Is",
       "text": [
-        "A high load tips more easily, but nobody tells the truck how high it is. So it watches how far the trailer leans during {wanderSeconds} s of normal driving. It gets the height right to within {heightError} cm and then swerves more gently."
+        "A high load rolls over more easily, but the controller is not told how high it is. So it measures how far the trailer leans during {wanderSeconds} s of normal driving. It gets the height right to within {heightError} cm and then swerves more gently."
       ],
       "chart": "@heightLtr"
     },
@@ -143,21 +143,21 @@
   "log": [
     {
       "title": "The Load Always Looked Too Low",
-      "symptom": "The truck guessed the height of its load 13 to 17 cm too low.",
+      "symptom": "The controller estimated the height of the load 13 to 17 cm too low.",
       "cause": "I had forgotten that the hitch also pushes the trailer sideways and holds it up a little.",
       "fix": "I added that push. The largest error is now {heightError} cm."
     },
     {
       "title": "ABS Failed on a Wet Road",
-      "symptom": "With my first settings the truck was fine on a dry road and folded up on a wet one.",
+      "symptom": "With my first settings the truck was fine on a dry road and jackknifed on a wet one.",
       "cause": "I let the wheels slip too much. On a wet road, tires lose their grip much sooner.",
-      "fix": "The brakes now let go earlier. The truck no longer folds up on either road. On a dry one it stops in {dryAbs} m instead of 49 m."
+      "fix": "The brakes now release earlier. The truck no longer jackknifes on either road. On a dry one it stops in {dryAbs} m instead of 49 m."
     },
     {
       "title": "It Avoided the Car and Left the Road",
       "symptom": "The first controller got past the car and then drove off the other side.",
-      "cause": "It believed that tires always grip and that the steering reacts at once.",
-      "fix": "I taught it the limits of the tires and the delay of the steering. It now stays {mpcInsideLeft} m inside the road."
+      "cause": "It assumed that tires always grip and that the steering reacts instantly.",
+      "fix": "I added the limits of the tires and the delay of the steering to its model. It now stays {mpcInsideLeft} m inside the road."
     },
     {
       "title": "One Test Was Not Enough",
